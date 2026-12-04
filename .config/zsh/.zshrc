@@ -69,9 +69,6 @@ zinit wait lucid light-mode for \
     atpull'%atclone' pick"clrs.zsh" nocompile'!' \
     atload'zstyle ":\completion:*" list-colors “${(s.:.)LS_COLORS}”' \
         trapd00r/LS_COLORS \
-    atload"_zsh_autosuggest_start" \
-    atload"bindkey '^ ' autosuggest-accept" \
-      zsh-users/zsh-autosuggestions \
     blockf \
       zsh-users/zsh-completions \
     PZT::modules/utility \
@@ -90,6 +87,14 @@ zinit wait lucid light-mode for \
 export ATUIN_NOBIND="true"
 zinit ice lucid wait"0" atload'eval "$(atuin init zsh)" && bindkey "^r" atuin-search'
 zinit load atuinsh/atuin
+
+# Load after atuin so `atuin init zsh` detects zsh-autosuggestions and registers
+# its "atuin" suggestion strategy. Deduplicate the strategy so it doesn't
+# accumulate on shell reloads (zinit re-runs atload hooks).
+zinit ice lucid wait"0" \
+    atload"_zsh_autosuggest_start" \
+    atload'bindkey "^ " autosuggest-accept; ZSH_AUTOSUGGEST_STRATEGY=(${(u@)ZSH_AUTOSUGGEST_STRATEGY[@]})'
+zinit load zsh-users/zsh-autosuggestions
 
 zstyle ':prezto:module:editor' ps-context 'yes'
 #
